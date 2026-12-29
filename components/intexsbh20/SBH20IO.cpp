@@ -21,6 +21,8 @@
 
 #include "SBH20IO.h"
 
+#include <cstdio>
+
 #include "soc/gpio_reg.h"
 #include "soc/soc.h"
 #include "freertos/FreeRTOS.h"
@@ -138,7 +140,9 @@ namespace ERROR
   const uint16_t TEMP_SENSOR = 0xE99;
   const uint16_t HEATING_ABORTED = 0xEAD; // A => DIGIT::LET_N ie: "END" => 0xEAD
 
-  const uint16_t VALUES[] = {NO_WATER_FLOW, WATER_TEMP_LOW, WATER_TEMP_HIGH, WATER_TEMP_HIGH, SYSTEM, DRY_FIRE_PROTECT, TEMP_SENSOR, HEATING_ABORTED};
+  // VALUES and each TEXT row below must line up one-to-one; TEXT has one extra
+  // entry, at index COUNT, for an unrecognised code
+  const uint16_t VALUES[] = {NO_WATER_FLOW, WATER_TEMP_LOW, WATER_TEMP_HIGH, SYSTEM, DRY_FIRE_PROTECT, TEMP_SENSOR, HEATING_ABORTED};
   const unsigned int COUNT = sizeof(VALUES) / sizeof(uint16_t);
 
   // human readable error on display
@@ -405,7 +409,7 @@ String SBH20IO::getErrorMessage(unsigned int errorValue) const
 {
   if (errorValue)
   {
-    // get error text index of error value
+    // get error text index of error value (COUNT = unrecognised code)
     unsigned int i;
     for (i = 0; i < ERROR::COUNT; i++)
     {
@@ -415,8 +419,28 @@ String SBH20IO::getErrorMessage(unsigned int errorValue) const
       }
     }
 
-    // load error text from PROGMEM
-    return FPSTR(ERROR::TEXT[(unsigned int)language][i]);
+    // the code as the panel shows it: "E96", or "END" for heating aborted;
+    // an unrecognised code keeps its digits, e.g. "E92"
+    char code[8];
+    if (errorValue == ERROR::HEATING_ABORTED)
+    {
+      snprintf(code, sizeof(code), "END");
+    }
+    else
+    {
+      snprintf(code, sizeof(code), "%03X", errorValue & 0x0FFF);
+    }
+
+    if (language == LANG::CODE)
+    {
+      return String(code);
+    }
+
+    // "<code>: <message>", e.g. "E96: system error"; message text from PROGMEM
+    String message(code);
+    message += ": ";
+    message += FPSTR(ERROR::TEXT[(unsigned int)language][i]);
+    return message;
   }
   else
   {

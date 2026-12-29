@@ -74,8 +74,8 @@ The component exposes these Home Assistant entities — list only the ones you w
 | **Thermostat** | `climate` | Off / Heat, current + target temperature, heating action (idle/heating) |
 | **Power**, **Filter**, **Bubble** | `switch` | the three panel toggles |
 | **Water temperature** | `sensor` | °C, decoded from the panel's 7-segment display |
-| **Error** | `text_sensor` | the **English fault message** for the displayed code: `no water flow` (E90), `water temp too low` (E94), `water temp too high` (E95), `system error` (E96), `dry fire protection` (E97), `water temp sensor error` (E99), `heating aborted after 72h` (END); blank when clear, `error` for an unrecognised code. The build is fixed to English — automate on the message text, not the `Exx` code |
-| **Problem** | `binary_sensor` | `device_class: problem` — **on** when the panel shows an `Exx` fault, **auto-clears** when a normal temperature returns. Auto-loaded, so no bare `binary_sensor:` is needed in your YAML |
+| **Error** | `text_sensor` | the displayed code and its English message: `E90: no water flow`, `E94: water temp too low`, `E95: water temp too high`, `E96: system error`, `E97: dry fire protection`, `E99: water temp sensor error`, `END: heating aborted after 72h`. An unrecognised code keeps its digits (`E92: error`). Blank when clear; with a **Problem** sensor configured it clears together with Problem, so it follows Problem's filters (e.g. `delayed_off`) |
+| **Problem** | `binary_sensor` | `device_class: problem` — **on** when the panel shows an `Exx` fault, **auto-clears** when a normal temperature returns. During a fault the panel alternates the code with the temperature (~10 s each), so add `filters: [delayed_off: 2min]` (as in `spa-atom.yaml`) to keep it on for the whole fault. Auto-loaded, so no bare `binary_sensor:` is needed in your YAML |
 
 ## Wiring (Atom Lite)
 

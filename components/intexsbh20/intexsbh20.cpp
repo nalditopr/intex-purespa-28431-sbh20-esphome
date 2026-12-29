@@ -34,7 +34,10 @@ void IntexSBH20::update()
 		if (error_text_)
 			error_text_->publish_state(sbh_.getErrorMessage(errorValue).c_str());
 	}
-	else if (status_has_warning())
+	// During a fault the panel alternates the code with the temperature, so errorValue
+	// reads 0 between flashes. Clear only once the Problem sensor, after its own filters
+	// (e.g. delayed_off), reports clear, so the Error text holds for as long as Problem does.
+	else if (status_has_warning() && (problem_ == nullptr || !problem_->state))
 	{
 		status_clear_warning();
 

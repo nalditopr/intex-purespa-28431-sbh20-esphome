@@ -81,3 +81,7 @@ intexsbh20:
     # device_class "problem" -> on = the panel is showing an Exx fault code (good for
     # Home Assistant alerts/automations); clears automatically when a normal temp returns
     icon: mdi:alert
+    # During a fault the panel alternates the code with the temperature (~10 s each), so
+    # hold Problem on until 2 min after the last code. The Error text clears with it.
+    filters:
+      - delayed_off: 2min
